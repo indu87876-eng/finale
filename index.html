@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PhonePe Transactions Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0; padding: 0;
+    }
+    header {
+      background: #4b2aad;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-row input, .form-row select {
+      flex: 1;
+      padding: .5rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background: #4b2aad;
+      color: #fff;
+      border: none;
+      padding: .5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #371e7f;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      text-align: left;
+      padding: .5rem;
+    }
+    th {
+      background: #f7f7f7;
+    }
+    .credit {
+      color: green;
+      font-weight: bold;
+    }
+    .debit {
+      color: red;
+      font-weight: bold;
+    }
+    .summary {
+      margin-top: 1rem;
+      font-weight: bold;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <header>PhonePe Transactions Dashboard</header>
+  <div class="container">
+    <div class="form-row">
+      <input type="text" id="name" placeholder="Name / Merchant"/>
+      <select id="type">
+        <option value="Credit">Credit</option>
+        <option value="Debit">Debit</option>
+      </select>
+      <input type="number" id="amount" placeholder="Amount"/>
+      <button id="addBtn">Add Transaction</button>
+    </div>
+    <table id="transactionTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name / Merchant</th>
+          <th>Type</th>
+          <th>Amount (₹)</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+    <div class="summary">
+      Total Balance: ₹<span id="balance">0</span>
+    </div>
+  </div>
+  <script>
+    const addBtn = document.getElementById('addBtn');
+    const nameInput = document.getElementById('name');
+    const typeInput = document.getElementById('type');
+    const amountInput = document.getElementById('amount');
+    const tableBody = document.querySelector('#transactionTable tbody');
+    const balanceSpan = document.getElementById('balance');
+    let transactions = [];
+    
+    function renderTable() {
+      tableBody.innerHTML = '';
+      let balance = 0;
+      transactions.forEach((tx, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${index+1}</td>
+          <td>${tx.name}</td>
+          <td class="${tx.type.toLowerCase()}">${tx.type}</td>
+          <td>${tx.amount.toFixed(2)}</td>
+          <td>${tx.date.toLocaleString()}</td>
+        `;
+        tableBody.appendChild(row);
+        balance += tx.type === 'Credit' ? tx.amount : -tx.amount;
+      });
+      balanceSpan.textContent = balance.toFixed(2);
+    }
+    
+    addBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const type = typeInput.value;
+      const amount = parseFloat(amountInput.value);
+      if(!name || isNaN(amount) || amount <= 0) {
+        alert('Please enter valid transaction details.');
+        return;
+      }
+      transactions.push({
+        name,
+        type,
+        amount,
+        date: new Date()
+      });
+      nameInput.value = '';
+      amountInput.value = '';
+      renderTable();
+    });
+    
+    renderTable();
+  </script>
+</body>
+</html>
